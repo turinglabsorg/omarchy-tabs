@@ -15,6 +15,8 @@ hl.config({
 hl.window_rule({ match = { class = "^discord$" }, ["hyprbars:no_bar"] = true })
 -- Firefox draws tabs + window buttons in its own title bar (browser.tabs.inTitlebar = 1).
 hl.window_rule({ match = { class = "^firefox$" }, ["hyprbars:no_bar"] = true })
+-- Chrome web apps (WhatsApp, ...): Chrome's own compact frame has the buttons.
+hl.window_rule({ match = { class = "^chrome-.*" }, ["hyprbars:no_bar"] = true })
 -- Omarchy suppresses every app's maximize request (windows.lua); Discord's own
 -- maximize button / title double-click needs it. Overrides it with a harmless one.
 hl.window_rule({ match = { class = "^discord$" }, suppress_event = "fullscreenoutput" })

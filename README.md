@@ -67,7 +67,7 @@ Like Magnet, drag a floating window and release it with the pointer on a screen 
 
 ## Omarchy titlebars and self-framed apps
 
-Omarchy draws its titlebar above the window. Snapping and full-size opening leave room for it, except for apps that draw their own title bar: Discord, Firefox and Chrome. `hypr/looknfeel.lua` also removes Omarchy's titlebar from Discord and Firefox, and re-allows Discord's own maximize button. Omarchy suppresses maximize requests from every app.
+Omarchy draws its titlebar above the window. Snapping and full-size opening leave room for it, except for apps that draw their own title bar: Discord, Firefox and Chrome. `hypr/looknfeel.lua` also removes Omarchy's titlebar from Discord, Firefox and Chrome web apps (WhatsApp, ...), and re-allows Discord's own maximize button. Omarchy suppresses maximize requests from every app.
 
 For compact browsers, with tabs and window buttons on one row:
 - **Firefox:** `user_pref("browser.tabs.inTitlebar", 1);` in the profile's `user.js`.

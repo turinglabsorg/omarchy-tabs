@@ -18,7 +18,8 @@ local function fill(window)
   local h = math.floor(m.height / m.scale) - (r.top or 0) - (r.bottom or 0) - 2 * g
   -- Omarchy's titlebar sits above the window: leave room for it under the bar.
   local tb = 0
-  if hl.plugin and hl.plugin.hyprbars and not NO_TITLEBAR[window.class or ""] then
+  local class = window.class or ""
+  if hl.plugin and hl.plugin.hyprbars and not NO_TITLEBAR[class] and not class:match("^chrome%-") then
     local ok, v = pcall(hl.get_config, "plugin.hyprbars.bar_height")
     tb = (ok and tonumber(v)) or 30
   end
