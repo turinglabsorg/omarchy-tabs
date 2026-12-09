@@ -48,7 +48,7 @@ It replaces Omarchy's default `ALT+TAB` and `ALT+SHIFT+TAB` (cycle windows and b
 
 ### Drag to an edge
 
-Like Magnet, drag a floating window and release it with the pointer on a screen edge:
+Like Magnet, drag a floating window and release it with the pointer on a screen edge. While you drag, a translucent box in the theme's accent color previews where the window will land (plugin `sebnotseb.snappreview`).
 
 | Release on | Result |
 |---|---|
@@ -57,7 +57,7 @@ Like Magnet, drag a floating window and release it with the pointer on a screen 
 | bottom edge | bottom half |
 | a corner | that quarter |
 
-`hypr/snapdrag.lua` does this inside Hyprland with non-consuming left-button press/release binds, so clicks still reach apps. It only runs the snap script when a dragged window is released on an edge. Tune `EDGE`, `CORNER` and `MOVED` at the top of the file.
+`hypr/snapdrag.lua` does this inside Hyprland with non-consuming left-button press/release binds, so clicks still reach apps. While the button is held on a floating window, a 30 ms Lua timer tracks the pointer. A process is started only when the snap zone changes (to show or hide the preview) and when the window is released on an edge. Tune `EDGE`, `CORNER` and `MOVED` at the top of the file.
 
 `hypr/looknfeel.lua` also turns on Hyprland's `general.snap`, so dragged windows stick to screen edges and to each other.
 

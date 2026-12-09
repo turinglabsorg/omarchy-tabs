@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "sebnotseb.snappreview",
+  "name": "Snap preview",
+  "version": "1.0.0",
+  "author": "sebnotseb",
+  "description": "Shows where a dragged window will snap (driven by hypr/snapdrag.lua)",
+  "kinds": ["panel"],
+  "keepLoaded": true,
+  "entryPoints": { "panel": "SnapPreview.qml" }
+}

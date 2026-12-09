@@ -14,11 +14,16 @@ append_once() { # file marker snippet
   echo "  $file: updated"
 }
 
-echo "Alt-Tab plugin"
+echo "Shell plugins (Alt-Tab, snap preview)"
 mkdir -p "$plugins"
-rm -rf "$plugins/sebnotseb.alttab"
-cp -r "$here/plugin/sebnotseb.alttab" "$plugins/"
+for p in sebnotseb.alttab sebnotseb.snappreview; do
+  rm -rf "${plugins:?}/$p"
+  cp -r "$here/plugin/$p" "$plugins/"
+done
+omarchy-shell shell rescanPlugins >/dev/null 2>&1 || true
+sleep 1
 omarchy plugin enable sebnotseb.alttab
+omarchy plugin enable sebnotseb.snappreview
 
 echo "Snap script"
 install -Dm755 "$here/snap/snap-window" "$hypr/scripts/snap-window"
