@@ -1,0 +1,53 @@
+# omarchy-tabs
+
+Two quality-of-life additions for [Omarchy](https://omarchy.org) floating workspaces:
+
+1. **Alt-Tab window switcher**: see at a glance everything that's open.
+2. **Magnet-style snapping**: halves, quarters, and thirds from the keyboard, plus magnetic edges when dragging.
+
+## Install
+
+```bash
+git clone https://github.com/turinglabsorg/omarchy-tabs.git
+cd omarchy-tabs
+./install.sh
+```
+
+The installer copies the plugin to `~/.config/omarchy/plugins/sebnotseb.alttab/` and the script to `~/.config/hypr/scripts/snap-window`. It then appends the snippets in `hypr/` to your `bindings.lua` and `looknfeel.lua`, backing up both files first. Run it again to update; it won't duplicate anything.
+
+## Alt-Tab switcher
+
+An Omarchy shell overlay plugin (QML) listing every open window, most recent first. Each row shows the app icon, name, window title, and its workspace. Minimized windows (Omarchy's `SUPER+M`) are listed too, marked *Minimized*.
+
+| Keys | Action |
+|---|---|
+| `ALT+TAB` (hold Alt) | Open on the previous window; press Tab again to move on |
+| release `Alt` | Switch to the selected window |
+| `ALT+SHIFT+TAB`, `↑`/`↓` | Move back / forward |
+| `Enter`, click | Switch |
+| type | Filter by app or title |
+| `Esc` | Close |
+
+Picking a minimized window brings it back to the current workspace. The plugin also exposes IPC: `omarchy-shell sebnotseb.alttab next|prev|toggle|open|close`.
+
+It replaces Omarchy's default `ALT+TAB` and `ALT+SHIFT+TAB` (cycle windows and bring them to the top).
+
+## Snapping
+
+`snap/snap-window <position>` resizes and moves the active window inside the usable area of the focused monitor, excluding the bar and respecting `gaps_out`. Tiled windows are floated first, and maximized or fullscreen windows are restored first.
+
+| Keys | Position |
+|---|---|
+| `CTRL+ALT+←` / `→` | Left / right half |
+| `CTRL+ALT+↑` / `↓` | Top / bottom half |
+| `CTRL+ALT+Enter` | Maximize (usable area) |
+| `CTRL+ALT+C` | Center (2/3 × 3/4) |
+| `CTRL+ALT+U` `I` `J` `K` | Top-left, top-right, bottom-left, bottom-right quarter |
+| `CTRL+ALT+D` `F` `G` | First, middle, last third |
+| `CTRL+ALT+E` / `T` | Left / right two thirds |
+
+`hypr/looknfeel.lua` also turns on Hyprland's `general.snap`, so dragged floating windows stick to screen edges and to each other. Hyprland has no drag-to-edge-to-resize; use the keys above for that.
+
+## Requirements
+
+Omarchy with the Quickshell-based shell and Lua Hyprland config (Hyprland 0.57+), `jq`.

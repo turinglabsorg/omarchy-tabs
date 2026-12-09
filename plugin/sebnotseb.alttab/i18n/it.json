@@ -1,0 +1,8 @@
+{
+  "title": { "one": "%1 finestra aperta", "other": "%1 finestre aperte" },
+  "minimized": "Minimizzata",
+  "workspace": "WS %1",
+  "empty": "Nessuna finestra aperta",
+  "noMatches": "Nessuna finestra corrisponde a “%1”",
+  "hint": "Tab / ↑↓ sposta · Invio o rilascia Alt per passare · Esc chiudi · scrivi per filtrare"
+}

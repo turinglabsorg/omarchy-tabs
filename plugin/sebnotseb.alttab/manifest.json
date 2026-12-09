@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "sebnotseb.alttab",
+  "name": "Alt-Tab",
+  "version": "1.0.0",
+  "author": "sebnotseb",
+  "description": "Window switcher: every open window, most recent first, minimized ones included",
+  "kinds": ["overlay"],
+  "keepLoaded": true,
+  "entryPoints": { "overlay": "AltTab.qml" }
+}

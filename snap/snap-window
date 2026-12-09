@@ -1,0 +1,59 @@
+#!/bin/bash
+# Magnet-style snapping for the active window.
+# Usage: snap-window left|right|top|bottom|max|center|tl|tr|bl|br|third1|third2|third3|twothirds-left|twothirds-right
+set -euo pipefail
+
+pos=${1:-}
+[[ -n $pos ]] || { echo "usage: snap-window <position>" >&2; exit 1; }
+
+win=$(hyprctl activewindow -j)
+addr=$(jq -r '.address // empty' <<<"$win")
+[[ -n $addr ]] || exit 0
+floating=$(jq -r '.floating' <<<"$win")
+fullscreen=$(jq -r '.fullscreen' <<<"$win")
+target="window = \"address:$addr\""
+
+# Usable area of the focused monitor (minus the bar), in logical pixels.
+read -r mx my mw mh rl rt rr rb < <(hyprctl monitors -j | jq -r '
+  first(.[] | select(.focused)) |
+  [ .x, .y, ((.width / .scale) | floor), ((.height / .scale) | floor),
+    .reserved[0], .reserved[1], .reserved[2], .reserved[3] ] | @tsv')
+gap=$(hyprctl getoption general:gaps_out -j | jq -r '(.custom // "0") | split(" ")[0] | tonumber? // 0')
+
+ax=$((mx + rl + gap)); ay=$((my + rt + gap))
+aw=$((mw - rl - rr - 2 * gap)); ah=$((mh - rt - rb - 2 * gap))
+hw=$(((aw - gap) / 2)); hh=$(((ah - gap) / 2))
+tw=$(((aw - 2 * gap) / 3))
+
+case $pos in
+  left)            x=$ax;                 y=$ay;           w=$hw;            h=$ah ;;
+  right)           x=$((ax + hw + gap));  y=$ay;           w=$((aw-hw-gap)); h=$ah ;;
+  top)             x=$ax;                 y=$ay;           w=$aw;            h=$hh ;;
+  bottom)          x=$ax;                 y=$((ay+hh+gap)); w=$aw;           h=$((ah-hh-gap)) ;;
+  max)             x=$ax;                 y=$ay;           w=$aw;            h=$ah ;;
+  tl)              x=$ax;                 y=$ay;           w=$hw;            h=$hh ;;
+  tr)              x=$((ax + hw + gap));  y=$ay;           w=$((aw-hw-gap)); h=$hh ;;
+  bl)              x=$ax;                 y=$((ay+hh+gap)); w=$hw;           h=$((ah-hh-gap)) ;;
+  br)              x=$((ax + hw + gap));  y=$((ay+hh+gap)); w=$((aw-hw-gap)); h=$((ah-hh-gap)) ;;
+  third1)          x=$ax;                 y=$ay;           w=$tw;            h=$ah ;;
+  third2)          x=$((ax + tw + gap));  y=$ay;           w=$tw;            h=$ah ;;
+  third3)          x=$((ax + 2*(tw+gap))); y=$ay;          w=$((aw-2*(tw+gap))); h=$ah ;;
+  twothirds-left)  x=$ax;                 y=$ay;           w=$((2*tw+gap));  h=$ah ;;
+  twothirds-right) x=$((ax + tw + gap));  y=$ay;           w=$((aw-tw-gap)); h=$ah ;;
+  center)          w=$((aw * 2 / 3)); h=$((ah * 3 / 4)); x=$((ax + (aw - w) / 2)); y=$((ay + (ah - h) / 2)) ;;
+  *) echo "unknown position: $pos" >&2; exit 1 ;;
+esac
+
+cmds=()
+case $fullscreen in
+  1) cmds+=("dispatch hl.dsp.window.fullscreen({ $target, mode = \"maximized\", action = \"unset\" })") ;;
+  2|3) cmds+=("dispatch hl.dsp.window.fullscreen({ $target, mode = \"fullscreen\", action = \"unset\" })") ;;
+esac
+[[ $floating == "true" ]] || cmds+=("dispatch hl.dsp.window.float({ $target, action = \"on\" })")
+cmds+=(
+  "dispatch hl.dsp.window.resize({ $target, x = $w, y = $h })"
+  "dispatch hl.dsp.window.move({ $target, x = $x, y = $y })"
+  "dispatch hl.dsp.window.alter_zorder({ $target, mode = \"top\" })"
+)
+batch=$(printf '%s ; ' "${cmds[@]}")
+hyprctl --batch "${batch% ; }" >/dev/null

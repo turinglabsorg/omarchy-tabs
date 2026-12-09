@@ -1,0 +1,8 @@
+{
+  "title": { "one": "%1 open window", "other": "%1 open windows" },
+  "minimized": "Minimized",
+  "workspace": "WS %1",
+  "empty": "No open windows",
+  "noMatches": "No windows match “%1”",
+  "hint": "Tab / ↑↓ move · Enter or release Alt to switch · Esc close · type to filter"
+}
