@@ -10,6 +10,7 @@ win=$(hyprctl activewindow -j)
 addr=$(jq -r '.address // empty' <<<"$win")
 [[ -n $addr ]] || exit 0
 floating=$(jq -r '.floating' <<<"$win")
+class=$(jq -r '.class // ""' <<<"$win")
 fullscreen=$(jq -r '.fullscreen' <<<"$win")
 target="window = \"address:$addr\""
 
@@ -43,6 +44,14 @@ case $pos in
   center)          w=$((aw * 2 / 3)); h=$((ah * 3 / 4)); x=$((ax + (aw - w) / 2)); y=$((ay + (ah - h) / 2)) ;;
   *) echo "unknown position: $pos" >&2; exit 1 ;;
 esac
+
+# Omarchy's titlebar (hyprbars) is drawn above the window itself: keep it inside
+# the target area. Apps listed here draw their own title bar and have none.
+NO_TITLEBAR='^(discord|firefox|google-chrome)$'
+if [[ ! $class =~ $NO_TITLEBAR ]]; then
+  tb=$(hyprctl getoption plugin:hyprbars:bar_height -j 2>/dev/null | jq -r '.int // 0' 2>/dev/null || echo 0)
+  y=$((y + tb)); h=$((h - tb))
+fi
 
 cmds=()
 case $fullscreen in

@@ -61,6 +61,19 @@ Like Magnet, drag a floating window and release it with the pointer on a screen 
 
 `hypr/looknfeel.lua` also turns on Hyprland's `general.snap`, so dragged windows stick to screen edges and to each other.
 
+## Full-size new windows
+
+`hypr/floatopen.lua` opens every new window on a floating workspace at the full usable area (under the bar), instead of Omarchy's 1100×760 cascade. They stay ordinary floating windows rather than "maximized", so opening another window doesn't shrink them. Dialogs and apps with their own float rules are left alone.
+
+## Omarchy titlebars and self-framed apps
+
+Omarchy draws its titlebar above the window. Snapping and full-size opening leave room for it, except for apps that draw their own title bar: Discord, Firefox and Chrome. `hypr/looknfeel.lua` also removes Omarchy's titlebar from Discord and Firefox, and re-allows Discord's own maximize button. Omarchy suppresses maximize requests from every app.
+
+For compact browsers, with tabs and window buttons on one row:
+- **Firefox:** `user_pref("browser.tabs.inTitlebar", 1);` in the profile's `user.js`.
+- **Chrome:** turn off *Use system title bar and borders*.
+- **Both:** `gsettings set org.gnome.desktop.wm.preferences button-layout ':minimize,maximize,close'`. Omarchy leaves it empty, which hides their buttons.
+
 ## Requirements
 
 Omarchy with the Quickshell-based shell and Lua Hyprland config (Hyprland 0.57+), `jq`.

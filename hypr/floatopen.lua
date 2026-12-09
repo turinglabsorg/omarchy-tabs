@@ -1,0 +1,43 @@
+-- New windows on a floating workspace open filling the usable area (under the
+-- bar) instead of Omarchy's 1100x760 cascade. They stay ordinary floating
+-- windows, not "maximized", so opening another window doesn't shrink them and
+-- drag/keyboard snapping keeps working. Dialogs and apps with their own float
+-- rules aren't touched: only windows Omarchy's floating mode opened are.
+
+local OPENED_TAG = "omarchy-mode-opened"
+-- Apps that draw their own title bar (no Omarchy titlebar above them).
+local NO_TITLEBAR = { discord = true, firefox = true, ["google-chrome"] = true }
+
+local function fill(window)
+  local m = window.monitor
+  if not m or not m.width then return end
+  local r = m.reserved or {}
+  local g = hl.get_config("general:gaps_out")
+  g = type(g) == "table" and (g.top or 0) or 0
+  local w = math.floor(m.width / m.scale) - (r.left or 0) - (r.right or 0) - 2 * g
+  local h = math.floor(m.height / m.scale) - (r.top or 0) - (r.bottom or 0) - 2 * g
+  -- Omarchy's titlebar sits above the window: leave room for it under the bar.
+  local tb = 0
+  if hl.plugin and hl.plugin.hyprbars and not NO_TITLEBAR[window.class or ""] then
+    local ok, v = pcall(hl.get_config, "plugin.hyprbars.bar_height")
+    tb = (ok and tonumber(v)) or 30
+  end
+  hl.dispatch(hl.dsp.window.resize({ x = w, y = h - tb, relative = false, window = window }))
+  hl.dispatch(hl.dsp.window.move({ x = m.x + (r.left or 0) + g, y = m.y + (r.top or 0) + g + tb, relative = false, window = window }))
+end
+
+hl.on("window.open", function(window)
+  pcall(function()
+    if window and window.floating and o.has_tag(window, OPENED_TAG) then
+      fill(window)
+      -- Some apps (Chrome) restore their own size right after mapping: fill
+      -- again once they've settled.
+      local address = window.address
+      hl.timer(function()
+        for _, w in ipairs(hl.get_windows()) do
+          if w.address == address and w.floating and (w.fullscreen or 0) == 0 then fill(w) end
+        end
+      end, { timeout = 400, type = "oneshot" })
+    end
+  end)
+end)

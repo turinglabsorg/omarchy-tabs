@@ -16,6 +16,9 @@ local CORNER = 120  -- px along an edge, from a corner, that counts as the corne
 local MOVED = 20    -- px a window must have moved to count as dragged
 local TICK = 30     -- ms between pointer checks while dragging
 local MAX_TICKS = math.floor(60000 / TICK) -- give up after a minute held
+-- The release event can arrive while the drag is still going (touchpad,
+-- client-side drags), so finish only once the window has stopped moving.
+local STILL_TICKS = 6 -- ~180ms without movement after release
 
 local pressed = nil -- { address, x, y, zone, ticks }
 local timer = nil
@@ -79,9 +82,13 @@ local function stop()
   pressed = nil
 end
 
+-- The window being dragged: the active one (a click focuses it) that has moved
+-- away from where it was when the button went down.
 local function dragged(w)
-  return w and pressed and w.address == pressed.address and w.floating
-    and (math.abs(w.at.x - pressed.x) >= MOVED or math.abs(w.at.y - pressed.y) >= MOVED)
+  if not (w and pressed and w.floating and (w.fullscreen or 0) < 2) then return false end
+  local start = pressed.starts[w.address]
+  if not start then return false end
+  return math.abs(w.at.x - start.x) >= MOVED or math.abs(w.at.y - start.y) >= MOVED
 end
 
 local function tick()
@@ -90,6 +97,18 @@ local function tick()
   if pressed.ticks > MAX_TICKS then return stop() end
 
   local w = hl.get_active_window()
+  if w and (w.address ~= pressed.last or w.at.x ~= pressed.lx or w.at.y ~= pressed.ly) then
+    pressed.still = 0
+    pressed.last, pressed.lx, pressed.ly = w.address, w.at.x, w.at.y
+  else
+    pressed.still = pressed.still + 1
+  end
+  if pressed.released and pressed.still >= STILL_TICKS then
+    local finish = pressed.zone
+    stop()
+    if finish then run(snap .. finish) end
+    return
+  end
   local where, m = nil, nil
   if dragged(w) then
     m = hl.get_monitor_at_cursor()
@@ -107,9 +126,15 @@ end
 
 local function on_press()
   stop()
-  local w = hl.get_active_window()
-  if not w or not w.floating or (w.fullscreen or 0) ~= 0 then return end
-  pressed = { address = w.address, x = w.at.x, y = w.at.y, zone = nil, ticks = 0 }
+  local starts, n = {}, 0
+  for _, w in ipairs(hl.get_windows()) do
+    if w.floating and w.at then
+      starts[w.address] = { x = w.at.x, y = w.at.y }
+      n = n + 1
+    end
+  end
+  if n == 0 then return end
+  pressed = { starts = starts, zone = nil, ticks = 0, released = false, still = 0, last = nil, lx = nil, ly = nil }
   if not timer then
     timer = hl.timer(tick, { timeout = TICK, type = "repeat" })
   else
@@ -117,16 +142,11 @@ local function on_press()
   end
 end
 
+
 local function on_release()
   if not pressed then return end
-  local w = hl.get_active_window()
-  local where = nil
-  if dragged(w) then
-    local m = hl.get_monitor_at_cursor()
-    if m then where = zone(hl.get_cursor_pos(), m) end
-  end
-  stop()
-  if where then run(snap .. where) end
+  pressed.released = true
+  pressed.still = 0
 end
 
 hl.bind("mouse:272", on_press, { non_consuming = true, transparent = true, ignore_mods = true })
