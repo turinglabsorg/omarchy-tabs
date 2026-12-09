@@ -5,8 +5,17 @@
 -- rules aren't touched: only windows Omarchy's floating mode opened are.
 
 local OPENED_TAG = "omarchy-mode-opened"
--- Apps that draw their own title bar (no Omarchy titlebar above them).
-local NO_TITLEBAR = { discord = true, firefox = true, ["google-chrome"] = true }
+-- Apps that get Omarchy's titlebar (they ask the compositor for one): terminals
+-- and Qt/Omarchy apps. Everything else draws its own (see looknfeel.lua).
+local TITLEBAR_APPS = { "^foot", "^[Aa]lacritty$", "^kitty$", "ghostty", "omarchy",
+  "^folio$", "^plain$", "^omacalc$", "^omawrite$", "^omaview$", "^omacut$", "^monologue$" }
+local function has_titlebar(class)
+  class = class or ""
+  for _, p in ipairs(TITLEBAR_APPS) do
+    if class:match(p) then return true end
+  end
+  return false
+end
 
 local function fill(window)
   local m = window.monitor
@@ -18,8 +27,7 @@ local function fill(window)
   local h = math.floor(m.height / m.scale) - (r.top or 0) - (r.bottom or 0) - 2 * g
   -- Omarchy's titlebar sits above the window: leave room for it under the bar.
   local tb = 0
-  local class = window.class or ""
-  if hl.plugin and hl.plugin.hyprbars and not NO_TITLEBAR[class] and not class:match("^chrome%-") then
+  if hl.plugin and hl.plugin.hyprbars and has_titlebar(window.class) then
     local ok, v = pcall(hl.get_config, "plugin.hyprbars.bar_height")
     tb = (ok and tonumber(v)) or 30
   end
