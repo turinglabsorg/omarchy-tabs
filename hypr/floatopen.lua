@@ -35,9 +35,15 @@ local function fill(window)
   hl.dispatch(hl.dsp.window.move({ x = m.x + (r.left or 0) + g, y = m.y + (r.top or 0) + g + tb, relative = false, window = window }))
 end
 
+-- Windows that must keep their own size: untitled ones (menus, dropdowns and
+-- popups some toolkits open as windows).
+local function is_prompt(window)
+  return (window.title or "") == ""
+end
+
 hl.on("window.open", function(window)
   pcall(function()
-    if window and window.floating and o.has_tag(window, OPENED_TAG) then
+    if window and window.floating and o.has_tag(window, OPENED_TAG) and not is_prompt(window) then
       fill(window)
       -- Some apps (Chrome) restore their own size right after mapping: fill
       -- again once they've settled.
