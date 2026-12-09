@@ -26,6 +26,12 @@ install -Dm755 "$here/snap/snap-window" "$hypr/scripts/snap-window"
 echo "Hyprland config"
 append_once "$hypr/bindings.lua" "sebnotseb.alttab.next" "$here/hypr/bindings.lua"
 append_once "$hypr/looknfeel.lua" "-- Magnetic snapping" "$here/hypr/looknfeel.lua"
+install -Dm644 "$here/hypr/snapdrag.lua" "$hypr/snapdrag.lua"
+if ! grep -q 'require("hypr.snapdrag")' "$hypr/hyprland.lua"; then
+  cp "$hypr/hyprland.lua" "$hypr/hyprland.lua.bak.$(date +%s)"
+  sed -i 's|^require("hypr.bindings")$|require("hypr.bindings")\nrequire("hypr.snapdrag")|' "$hypr/hyprland.lua"
+  echo "  $hypr/hyprland.lua: updated"
+fi
 
 hyprctl reload >/dev/null
 errors=$(hyprctl configerrors)

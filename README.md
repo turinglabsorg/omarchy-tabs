@@ -46,7 +46,20 @@ It replaces Omarchy's default `ALT+TAB` and `ALT+SHIFT+TAB` (cycle windows and b
 | `CTRL+ALT+D` `F` `G` | First, middle, last third |
 | `CTRL+ALT+E` / `T` | Left / right two thirds |
 
-`hypr/looknfeel.lua` also turns on Hyprland's `general.snap`, so dragged floating windows stick to screen edges and to each other. Hyprland has no drag-to-edge-to-resize; use the keys above for that.
+### Drag to an edge
+
+Like Magnet, drag a floating window and release it with the pointer on a screen edge:
+
+| Release on | Result |
+|---|---|
+| left / right edge | left / right half |
+| top edge | maximize |
+| bottom edge | bottom half |
+| a corner | that quarter |
+
+`hypr/snapdrag.lua` does this inside Hyprland with non-consuming left-button press/release binds, so clicks still reach apps. It only runs the snap script when a dragged window is released on an edge. Tune `EDGE`, `CORNER` and `MOVED` at the top of the file.
+
+`hypr/looknfeel.lua` also turns on Hyprland's `general.snap`, so dragged windows stick to screen edges and to each other.
 
 ## Requirements
 
