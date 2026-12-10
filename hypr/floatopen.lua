@@ -41,18 +41,31 @@ local function is_prompt(window)
   return (window.title or "") == ""
 end
 
+-- Omarchy's own window.open handler (workspace-modes.lua) registers when the
+-- floating mode starts, which after a cold boot is after this file loads, so
+-- it runs after us and puts the window back at its 1100x760 cascade. Fill once
+-- every handler has run (next tick), and again once apps like Chrome have
+-- restored their own size. Timers are kept referenced until they fire.
+local pending = {}
+
+local function fill_later(address, delay)
+  local key = address .. ":" .. delay
+  pending[key] = hl.timer(function()
+    pending[key] = nil
+    pcall(function()
+      for _, w in ipairs(hl.get_windows()) do
+        if w.address == address and w.floating and (w.fullscreen or 0) == 0 then fill(w) end
+      end
+    end)
+  end, { timeout = delay, type = "oneshot" })
+end
+
 hl.on("window.open", function(window)
   pcall(function()
     if window and window.floating and o.has_tag(window, OPENED_TAG) and not is_prompt(window) then
       fill(window)
-      -- Some apps (Chrome) restore their own size right after mapping: fill
-      -- again once they've settled.
-      local address = window.address
-      hl.timer(function()
-        for _, w in ipairs(hl.get_windows()) do
-          if w.address == address and w.floating and (w.fullscreen or 0) == 0 then fill(w) end
-        end
-      end, { timeout = 400, type = "oneshot" })
+      fill_later(window.address, 1)
+      fill_later(window.address, 400)
     end
   end)
 end)
